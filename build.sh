@@ -9,9 +9,18 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
 echo "→ compiling"
-swiftc -O -target "$(uname -m)-apple-macos13.0" \
-  -framework AppKit -framework Carbon -framework ServiceManagement \
-  Sources/*.swift -o "$APP/Contents/MacOS/jogucap"
+# UNIVERSAL=1 builds for Apple Silicon + Intel (used for release DMGs).
+ARCHS="$(uname -m)"
+[ "${UNIVERSAL:-}" = "1" ] && ARCHS="arm64 x86_64"
+BINS=()
+for ARCH in $ARCHS; do
+  swiftc -O -target "$ARCH-apple-macos13.0" \
+    -framework AppKit -framework Carbon -framework ServiceManagement \
+    Sources/*.swift -o "build/jogucap-$ARCH"
+  BINS+=("build/jogucap-$ARCH")
+done
+lipo -create "${BINS[@]}" -output "$APP/Contents/MacOS/jogucap"
+rm -f "${BINS[@]}"
 
 echo "→ icon"
 cp assets/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"

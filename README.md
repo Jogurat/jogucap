@@ -17,6 +17,12 @@
 - Lives in the menu bar: no Dock icon, no clutter
 - Pure AppKit, no dependencies, ~1.6k lines of Swift
 
+## Install
+
+Download **jogucap.dmg** from the [latest release](https://github.com/Jogurat/jogucap/releases/latest), open it and drag **jogucap** into Applications.
+
+jogucap isn't notarized by Apple, so the first launch is blocked: open **System Settings → Privacy & Security**, scroll down and click **Open Anyway** (or run `xattr -dr com.apple.quarantine /Applications/jogucap.app`). On first capture, allow **Screen Recording**.
+
 ## Shortcuts
 
 | | |
@@ -40,6 +46,7 @@ Requires macOS 13+ and the Xcode Command Line Tools.
 ```sh
 ./build.sh           # → build/jogucap.app
 ./build.sh install   # → /Applications/jogucap.app, then launches it
+./scripts/make_dmg.sh  # → dist/jogucap-<version>.dmg (universal: Apple Silicon + Intel)
 ```
 
 On first capture macOS asks for **Screen Recording** permission. Builds are signed with a local self-signed identity (created in `.signing/` on first build) so the permission survives rebuilds.
